@@ -37,13 +37,13 @@
             <nav class="mt-2">
                 <ul class="nav sidebar-menu flex-column" role="menu">
                     <li class="nav-item">
-                        <a href="/students/admin" class="nav-link active">
+                        <a href="/students/adminlte" class="nav-link active">
                             <i class="nav-icon bi bi-people-fill"></i>
                             <p>Quản lý Sinh viên</p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="/students" class="nav-link">
+                        <a href="/students/basic" class="nav-link">
                             <i class="nav-icon bi bi-window"></i>
                             <p>Giao diện cơ bản (Phần B)</p>
                         </a>
@@ -144,6 +144,11 @@
 <!-- JAVASCRIPT GỌI REST API CRUD -->
 <script>
     const API_URL = '/api/students';
+    function escapeHtml(value) {
+        const el = document.createElement('span');
+        el.textContent = value ?? '';
+        return el.innerHTML;
+    }
     const modalEl = new bootstrap.Modal(document.getElementById('studentModal'));
 
     // Gọi API lấy danh sách
@@ -153,6 +158,7 @@
         
         try {
             const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
             const tbody = document.getElementById('studentTableBody');
             tbody.innerHTML = '';
@@ -165,11 +171,11 @@
             data.forEach(s => {
                 tbody.innerHTML += `
                     <tr>
-                        <td class="fw-bold">${s.studentCode}</td>
-                        <td>${s.fullName}</td>
-                        <td>${s.email}</td>
-                        <td>${s.phone || ''}</td>
-                        <td><span class="badge bg-info text-dark">${s.className || ''}</span></td>
+                        <td class="fw-bold">${escapeHtml(s.studentCode)}</td>
+                        <td>${escapeHtml(s.fullName)}</td>
+                        <td>${escapeHtml(s.email)}</td>
+                        <td>${escapeHtml(s.phone)}</td>
+                        <td><span class="badge bg-info text-dark">${escapeHtml(s.className)}</span></td>
                         <td class="text-center">
                             <button class="btn btn-sm btn-warning me-1" onclick="openEditModal('${s.id}')"><i class="bi bi-pencil-square"></i></button>
                             <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')"><i class="bi bi-trash-fill"></i></button>
@@ -198,6 +204,7 @@
     // Mở modal sửa thông tin
     async function openEditModal(id) {
         const res = await fetch(`${API_URL}/${id}`);
+        if (!res.ok) { alert("Không tìm thấy sinh viên!"); return; }
         const s = await res.json();
         document.getElementById('modalTitle').innerText = 'Sửa Thông Tin Sinh Viên';
         document.getElementById('studentId').value = s.id;

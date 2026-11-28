@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 @Table(name = "students")
 public class Student {
 
+    @io.swagger.v3.oas.annotations.media.Schema(accessMode = io.swagger.v3.oas.annotations.media.Schema.AccessMode.READ_ONLY)
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
